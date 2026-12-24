@@ -1,0 +1,50 @@
+{
+  "messages": 53680,
+  "ids": 87,
+  "strong": 10,
+  "possible": 5,
+  "strong_by_verdict": {
+    "correct": 7,
+    "other signal": 2,
+    "not in reference": 1
+  },
+  "possible_by_verdict": {
+    "other signal": 4,
+    "correct": 1
+  },
+  "missed_at_strong_level": [
+    [
+      36,
+      "ACCEL_Y"
+    ]
+  ],
+  "checksums": {
+    "confirmed": [
+      36,
+      37,
+      180,
+      186,
+      452,
+      464,
+      466,
+      467,
+      552,
+      608,
+      705,
+      800
+    ],
+    "other_byte_than_reference": [
+      562
+    ],
+    "undocumented": [],
+    "missed": [
+      426,
+      610,
+      1017,
+      1056
+    ]
+  },
+  "false_alarm_runs": 13,
+  "false_alarms_strong": 0,
+  "false_alarms_possible": 0
+}

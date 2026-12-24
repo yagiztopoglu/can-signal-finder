@@ -1,0 +1,14 @@
+id,byte,rule,match,frames
+36,7,sum + id + length,1.0,4974
+37,7,sum + id + length,1.0,4974
+180,7,sum + id + length,1.0,2487
+186,3,sum + id + length,1.0,2487
+452,7,sum + id + length,1.0,2547
+464,7,sum + id + length,1.0,1890
+466,7,sum + id + length,1.0,1890
+467,7,sum + id + length,1.0,1890
+552,3,sum + id + length,1.0,2487
+562,3,sum + id + length,1.0,1658
+608,7,sum + id + length,1.0,3000
+705,7,sum + id + length,1.0,1890
+800,7,sum + id + length,1.0,1243
