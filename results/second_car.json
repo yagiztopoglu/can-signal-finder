@@ -1,0 +1,15 @@
+{
+  "messages": 414288,
+  "seconds": 605,
+  "ids": 124,
+  "ids_shared_with_first_car": 68,
+  "checksums": {
+    "found": 9,
+    "same_rule": true,
+    "also_in_first_car": 7
+  },
+  "message_186": {
+    "with_acceleration_in_message_36": 0.991,
+    "with_change_in_speed": 0.808
+  }
+}

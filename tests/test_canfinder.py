@@ -74,3 +74,19 @@ def test_sample_has_no_location_or_vin():
     rec = load(ROOT / "data/rav4_60s.npz")
     assert set(rec.sensors) == {"gps_t", "gps_speed", "imu_t", "gyro", "acc_t", "acc"}
     assert not np.isin(rec.ids, (1408, 1409, 1410)).any()
+
+
+def test_widen_moves_the_hidden_top_bit_out_of_the_offset():
+    from canfinder.transfer import values, widen
+
+    def message(raw):
+        data = np.zeros((len(raw), 8), np.uint8)
+        data[:, 0], data[:, 1] = raw >> 8, raw & 0xFF
+        return data
+
+    old = message(np.arange(8192, 12000))                 # top bit always 1
+    new = message(np.arange(0, 12000))                    # top bit moves
+    field = {"start": 3, "length": 13, "signed": False, "scale": 0.01, "offset": 81.92}
+    fixed = widen(field, old, new)
+    assert (fixed["start"], fixed["length"]) == (2, 14)
+    assert np.allclose(values(fixed, new), np.arange(0, 12000) * 0.01)

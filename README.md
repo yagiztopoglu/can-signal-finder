@@ -2,7 +2,7 @@
 
 Cars send their speed, turning rate and other values over an internal network called the CAN bus. The messages are plain bytes with no labels. This project works out what some of those bytes mean **without looking at the manufacturer's definitions**.
 
-It compares the bytes with sensors in a phone that was recording in the same car (GPS, gyroscope, accelerometer). The open definitions are used only at the end, to check the answers.
+It compares the bytes with sensors that were recording in the same car at the same time (GPS, gyroscope, accelerometer). They belong to a phone-like recorder and its GPS unit, called "the phone" below. The open definitions are used only at the end, to check the answers.
 
 ![Decoded signals next to the phone sensors](docs/decoded_signals.png)
 
@@ -23,7 +23,18 @@ One 60-second drive in a 2017 Toyota RAV4: 53,680 messages with 87 different IDs
 - **13 checksums solved**, each with a 100% match. All use the same rule: data bytes + message ID + length, last 8 bits. 12 match the reference. Message 562 has its checksum in a different byte than the reference says.
 - **No false alarms** in 13 control runs, where the phone data was shifted in time so that no real link was left.
 
-The unexplained field is in message 186, bits 6-15. It follows forward acceleration (0.981) and has almost the same scale as the car's acceleration sensor. I could not confirm what it is.
+The unexplained field is in message 186, bits 6-15. It follows forward acceleration (0.981) and has almost the same scale as the car's acceleration sensor. The second car below gives a likely answer.
+
+## A second car
+
+I then tried the rules on [another open recording](https://github.com/brent-stone/CAN_Reverse_Engineering): ten minutes, 414,288 messages. The log does not name the car, but 68 of its 124 message IDs also appear in the RAV4. It has no phone data, so I compared the car's own signals with each other.
+
+- **The wheel speed rule broke.** Below about 14 km/h it showed values near 90. In the RAV4 drive the car never went below 39 km/h, so the top bit of the number never changed and the program could not see it.
+- **Fixed by adding that bit.** The average difference from the car's speed message went from 27 km/h to 0.5 km/h.
+- **The checksum rule held.** All 9 checksums found here use the same rule.
+- **The unexplained field looks like forward acceleration.** Message 186 follows the acceleration in message 36 (0.99) and the change in speed (0.81) here too. It is probably a second copy of the same measurement.
+
+![Wheel speed in the second car, before and after the fix](docs/second_car.png)
 
 ## How it works
 
@@ -42,6 +53,7 @@ Python 3.11 or newer.
 pip install -r requirements.txt
 python run.py            # full experiment, about a minute
 streamlit run app.py     # look at the signals
+python second_car.py     # check on the second car (downloads a 15 MB log)
 python -m pytest
 ```
 
@@ -56,7 +68,8 @@ python run.py data/other.npz <definition file>.dbc
 
 ## Limits
 
-- One car and one minute of driving. I have not tested it on another car.
+- The full search was run on one car and one minute of driving. The second car only checks the rules, and it seems to use the same message layout, so other brands are still untested.
+- A field can miss its top bits if the drive does not cover the full range of values.
 - The 0.9 and 0.7 limits were chosen while working on this recording, so they need a check on new data.
 - Correlation shows that two things move together, not that they are the same. Engine torque and steering angle are examples of this here.
 - Only big-endian numbers are searched. On/off signals such as doors or lights are not covered.
@@ -64,6 +77,6 @@ python run.py data/other.npz <definition file>.dbc
 
 ## Data and licence
 
-The drive is from [comma2k19](https://github.com/commaai/comma2k19) and the reference definitions are from [opendbc](https://github.com/commaai/opendbc), both MIT. Location data and the messages that carry the car's VIN are removed. Details are in [data/README.md](data/README.md). The code in this repository is MIT.
+The drive is from [comma2k19](https://github.com/commaai/comma2k19) and the reference definitions are from [opendbc](https://github.com/commaai/opendbc), both MIT. The second log is GPL-3, so it is downloaded when needed and not stored here. Location data and the messages that carry the car's VIN are removed. Details are in [data/README.md](data/README.md). The code in this repository is MIT.
 
 Built with AI-assisted coding.
