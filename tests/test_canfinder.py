@@ -64,7 +64,7 @@ def test_dbc_bit_positions():
 
 
 def test_search_code_never_reads_the_answers():
-    for name in ("data", "integrity", "signals", "pipeline"):
+    for name in ("data", "integrity", "signals", "pipeline", "switches"):
         lines = (ROOT / f"canfinder/{name}.py").read_text(encoding="utf-8").splitlines()
         assert not any("import" in x and "evaluate" in x for x in lines)
         assert not any("read_dbc" in x or ".dbc" in x for x in lines)
@@ -90,3 +90,39 @@ def test_widen_moves_the_hidden_top_bit_out_of_the_offset():
     fixed = widen(field, old, new)
     assert (fixed["start"], fixed["length"]) == (2, 14)
     assert np.allclose(values(fixed, new), np.arange(0, 12000) * 0.01)
+
+
+def test_finds_a_planted_brake_bit_and_turn_signal():
+    from canfinder.data import Recording
+    from canfinder.switches import find_deceleration_switches, find_turn_signals
+
+    g = np.arange(0, 300, 0.05)
+    phase = g % 50
+    change = np.where(phase < 10, -2.0, 0.5) + np.random.default_rng(3).normal(0, 0.1, len(g))
+    side = np.where((g // 50) % 2 == 0, 1, 2)
+    signal = np.where((phase > 20) & (phase < 28), side, 3)          # 3 means off
+    yaw = np.where((phase > 24) & (phase < 28), np.where(side == 1, 15.0, -15.0), 0.0)
+    data = np.zeros((len(g), 8), np.uint8)
+    data[:, 0] = np.where(phase < 10, 0x20, 0)
+    data[:, 3] = signal << 4
+    rec, moving = Recording(g, np.full(len(g), 99), data, {}), np.ones(len(g), bool)
+
+    pedals = find_deceleration_switches(rec, g, change, moving)
+    assert [(h["id"], h["bit"]) for h in pedals[0]] == [(99, 2)]
+    fields = find_turn_signals(rec, g, yaw, moving)
+    assert any((f["start"], f["left"], f["right"]) == (26, 1, 2) for f in fields)
+    assert find_deceleration_switches(rec, g, np.roll(change, 500), moving) == []
+
+
+def test_standing_car_is_not_turning():
+    from canfinder.data import Recording
+    from canfinder.switches import find_turn_signals
+
+    g = np.arange(0, 300, 0.05)
+    side = np.where((g // 50) % 2 == 0, 1, 2)
+    on = (g % 50 > 20) & (g % 50 < 28)
+    data = np.zeros((len(g), 8), np.uint8)
+    data[:, 3] = np.where(on, side, 3) << 4
+    yaw = np.where(on, np.where(side == 1, 15.0, -15.0), 0.0)
+    rec = Recording(g, np.full(len(g), 99), data, {})
+    assert find_turn_signals(rec, g, yaw, np.zeros(len(g), bool)) == []

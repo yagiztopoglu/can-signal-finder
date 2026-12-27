@@ -36,6 +36,18 @@ I then tried the rules on [another open recording](https://github.com/brent-ston
 
 ![Wheel speed in the second car, before and after the fix](docs/second_car.png)
 
+## Brake, gas and turn signals
+
+A switch does not follow speed like a number does, so on/off bits need different questions. I used the second recording, because it has town driving with stops and turns.
+
+- **Brake pedal.** Question: does the car slow down more when this bit is on? The search gave 13 groups of bits. The second group holds the bit that the reference calls `BRAKE_PRESSED` (message 548). It splits slowing down from the rest with a score of 0.98 (1 is perfect, 0.5 is a guess).
+- **Gas pedal released.** Another group matches the reference name `IDL1` in message 705. The brake and gas bits were never pressed at the same time, which is what you would expect.
+- **Turn signals.** Question: does one value come before left turns and another before right turns? Message 1556 was right for all 6 signalled turns, and the reference calls it `TURN_SIGNALS`.
+
+![Brake bit and turn signals during the drive](docs/switches.png)
+
+**How far to trust this.** I repeated the search 17 times with the motion shifted in time. The pedal search found nothing in any of them. The turn signal search still found something in 8 of the 17, once with 6 turns, the same as the real one. With so few turns it can only suggest candidates, and the reference file was needed to confirm this one. Most of the other pedal groups have no name in the reference, so I do not know what they are.
+
 ## How it works
 
 1. **Checksums.** Simple rules are tested on the last byte of each message. Checksum bytes are then hidden, because they copy the rest of the message.
@@ -54,6 +66,7 @@ pip install -r requirements.txt
 python run.py            # full experiment, about a minute
 streamlit run app.py     # look at the signals
 python second_car.py     # check on the second car (downloads a 15 MB log)
+python find_switches.py  # brake, gas and turn signals in the second car
 python -m pytest
 ```
 
@@ -72,7 +85,7 @@ python run.py data/other.npz <definition file>.dbc
 - A field can miss its top bits if the drive does not cover the full range of values.
 - The 0.9 and 0.7 limits were chosen while working on this recording, so they need a check on new data.
 - Correlation shows that two things move together, not that they are the same. Engine torque and steering angle are examples of this here.
-- Only big-endian numbers are searched. On/off signals such as doors or lights are not covered.
+- Only big-endian numbers are searched. On/off signals are limited to the pedals and turn signals.
 - It only reads recorded data. It does not send anything to a car.
 
 ## Data and licence

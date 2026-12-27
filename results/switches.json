@@ -1,0 +1,76 @@
+{
+  "pedal_groups": 13,
+  "brake_group": 2,
+  "gas_released_group": 5,
+  "brake_and_gas_together_share": 0.0,
+  "turn_signal_fields": [
+    {
+      "id": 1556,
+      "start": 26,
+      "length": 2,
+      "rest": 3,
+      "left": 1,
+      "right": 2,
+      "turns": [
+        [
+          49.5,
+          "right"
+        ],
+        [
+          131.4,
+          "left"
+        ],
+        [
+          284.9,
+          "right"
+        ],
+        [
+          327.4,
+          "left"
+        ],
+        [
+          565.7,
+          "right"
+        ],
+        [
+          598.8,
+          "right"
+        ]
+      ],
+      "reference_name": [
+        "TURN_SIGNALS"
+      ]
+    },
+    {
+      "id": 928,
+      "start": 42,
+      "length": 2,
+      "rest": 2,
+      "left": 0,
+      "right": 3,
+      "turns": [
+        [
+          28.5,
+          "right"
+        ],
+        [
+          68.6,
+          "right"
+        ],
+        [
+          139.7,
+          "left"
+        ],
+        [
+          360.9,
+          "left"
+        ]
+      ],
+      "reference_name": []
+    }
+  ],
+  "control_runs": 17,
+  "control_pedal_groups": 0,
+  "control_runs_with_turn_fields": 8,
+  "control_most_turns_explained": 6
+}
